@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Facial Emotion Recognition</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --text:#0f1724;
+      --muted:#6b7280;
+      --accent:#4f46e5;
+      --success:#10b981;
+      --danger:#ef4444;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(16,24,40,0.06);
+    }
+    [data-theme="dark"]{
+      --bg:#0b1220;
+      --card:#071026;
+      --text:#e6eef8;
+      --muted:#9aa9c7;
+      --accent:#7c7cff;
+      --success:#34d399;
+      --danger:#f87171;
+      --glass: rgba(255,255,255,0.03);
+      --shadow: 0 6px 18px rgba(2,6,23,0.6);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:'Inter',system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,var(--bg), rgba(255,255,255,0.02));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:28px auto;
+      padding:20px;
+      display:flex;
+      gap:20px;
+      align-items:flex-start;
+      box-sizing:border-box;
+    }
+
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:18px;
+      gap:12px;
+    }
+    .title{
+      font-weight:700;
+      font-size:20px;
+      letter-spacing:-0.2px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:4px;
+    }
+
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .toggle-btn{
+      background:transparent;
+      border:1px solid rgba(0,0,0,0.06);
+      color:var(--text);
+      padding:8px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:var(--shadow);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+      width:100%;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      box-sizing:border-box;
+    }
+
+    /* Upload Card */
+    .upload-area{
+      display:flex;
+      gap:18px;
+      align-items:flex-start;
+      flex-direction:column;
+    }
+
+    .file-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      width:100%;
+      flex-wrap:wrap;
+    }
+
+    .file-input{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      width:100%;
+    }
+
+    input[type="file"]{
+      display:none;
+    }
+
+    .choose-file{
+      background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border:1px dashed rgba(0,0,0,0.06);
+      padding:12px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      color:var(--muted);
+    }
+
+    .btn{
+      background:var(--accent);
+      color:white;
+      padding:10px 14px;
+      border-radius:999px;
+      border:0;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:0 6px 20px rgba(79,70,229,0.12);
+    }
+    .btn.secondary{
+      background:transparent;
+      color:var(--text);
+      border:1px solid rgba(0,0,0,0.06);
+      box-shadow:none;
+    }
+    .btn.ghost{
+      background:transparent;
+      border:0;
+      color:var(--accent);
+      padding:8px 10px;
+    }
+
+    .preview{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      width:100%;
+      flex-wrap:wrap;
+    }
+
+    .preview img{
+      width:150px;
+      height:150px;
+      object-fit:cover;
+      border-radius:10px;
+      border:1px solid rgba(0,0,0,0.04);
+      background:var(--glass);
+    }
+    .result{
+      flex:1;
+      min-width:180px;
+    }
+    .result .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .result .value{
+      font-weight:700;
+      font-size:20px;
+    }
+    .prob{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* Camera card */
+    .camera-wrap{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+    }
+    .camera-frame{
+      width:100%;
+      height:320px;
+      background:linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+      border-radius:10px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      border:1px solid rgba(0,0,0,0.04);
+    }
+
+    .camera-frame img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .camera-overlay{
+      position:absolute;
+      left:12px;
+      top:12px;
+      background:rgba(0,0,0,0.55);
+      color:white;
+      padding:8px 10px;
+      border-radius:999px;
+      font-weight:600;
+      font-size:14px;
+      pointer-events:none;
+      backdrop-filter: blur(6px);
+    }
+
+    .camera-actions{
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .small{
+      padding:8px 10px;
+      font-size:14px;
+      border-radius:999px;
+    }
+
+    /* Footer / helper */
+    .muted{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .grid{
+        grid-template-columns: 1fr;
+      }
+      .camera-frame{
+        height:260px;
+      }
+      .preview img{
+        width:120px; height:120px;
+      }
+    }
+
+  </style>
+</head>
+<body data-theme="{{ theme|default('light') }}">
+
+  <div class="container">
+    <div style="width:100%">
+      <div class="header">
+        <div>
+          <div class="title">Facial Emotion Recognition</div>
+          <div class="subtitle">Upload an image or use the live camera to predict emotion</div>
+        </div>
+
+        <div class="controls">
+          <button id="themeToggle" class="toggle-btn">Toggle Theme</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Upload / Results -->
+        <div class="card upload-area">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:700;">Image Upload & Prediction</div>
+            <div class="muted">Model: Emotion_Model1</div>
+          </div>
+
+          <div class="file-row">
+            <label class="choose-file" for="imageInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:0.9">
+                <path d="M12 5v14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 12h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="chooseFileLabel">Choose image</span>
+            </label>
+
+            <input id="imageInput" type="file" accept="image/*" />
+
+            <button id="predictBtn" class="btn small">Predict</button>
+            <button id="clearBtn" class="btn secondary small">Clear</button>
+          </div>
+
+          <div class="preview" style="margin-top:8px;">
+            <img id="previewImage" src="{{ image or '' }}" alt="Preview" onerror="this.style.display='none'"/>
+            <div class="result">
+              <div class="label">Prediction</div>
+              <div id="predictionText" class="value">{{ prediction or '—' }}</div>
+              <div id="probText" class="prob">{{ ('{:.2%}'.format(prob) if prob is not none else '') }}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; color:var(--muted); font-size:13px;">
+            The upload uses an AJAX POST to the main route and updates results without a full page reload.
+          </div>
+
+        </div>
+
+        <!-- Camera -->
+        <div class="card camera-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:700;">Live Camera</div>
+            <div class="muted">Server-side inference stream</div>
+          </div>
+
+          <div class="camera-frame" id="cameraContainer">
+            <div class="camera-overlay" id="cameraOverlay">stable: neutral</div>
+            <img id="cameraFeed" alt="Camera feed placeholder" src="" />
+          </div>
+
+          <div class="camera-actions">
+            <div style="display:flex;gap:10px;">
+              <button id="startCam" class="btn small">Start Camera</button>
+              <button id="stopCam" class="btn secondary small">Stop Camera</button>
+            </div>
+            <div class="muted">If camera doesn't start, ensure backend is running and camera accessible to server.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex;gap:12px; align-items:center;">
+        <div class="muted">Tip:</div>
+        <div class="muted">Use a clear frontal face for best predictions. Uploaded images are saved to `static/uploads/`.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- This hidden element is populated by the server when rendering the page.
+       We use it to read the server response after an AJAX POST (the server re-renders index.html). -->
+  <div id="server-pred" style="display:none"
+       data-prediction="{{ prediction or '' }}"
+       data-prob="{{ prob or '' }}"
+       data-image="{{ image or '' }}"></div>
+
+  <script>
+    (function(){
+      // Utilities
+      function qs(id){ return document.getElementById(id) }
+      function fmtProb(p){
+        if (p === '' || p === null || p === undefined) return '';
+        try {
+          let n = parseFloat(p);
+          if (isNaN(n)) return '';
+          return (n*100).toFixed(1) + '%';
+        } catch(e){ return ''; }
+      }
+
+      // Theme toggle
+      const themeToggle = qs('themeToggle');
+      const root = document.documentElement;
+      themeToggle.addEventListener('click', async () => {
+        try {
+          let res = await fetch('/toggle-theme', { method: 'POST' });
+          if (res.ok){
+            let json = await res.json();
+            root.setAttribute('data-theme', json.theme || 'light');
+          }
+        } catch(e){
+          console.error('Theme toggle error', e);
+        }
+      });
+
+      // Initialize theme from server-rendered attribute
+      (function initTheme(){
+        const current = document.body.getAttribute('data-theme') || root.getAttribute('data-theme') || 'light';
+        root.setAttribute('data-theme', current);
+      })();
+
+      // Image upload + AJAX predict
+      const imageInput = qs('imageInput');
+      const chooseLabel = qs('chooseFileLabel');
+      const previewImage = qs('previewImage');
+      const predictBtn = qs('predictBtn');
+      const clearBtn = qs('clearBtn');
+      const predictionText = qs('predictionText');
+      const probText = qs('probText');
+
+      // show chosen file name
+      imageInput.addEventListener('change', (e) => {
+        const f = imageInput.files && imageInput.files[0];
+        if (!f){
+          chooseLabel.textContent = 'Choose image';
+          previewImage.style.display = 'none';
+          return;
+        }
+        chooseLabel.textContent = f.name;
+        // show local preview
+        const url = URL.createObjectURL(f);
+        previewImage.src = url;
+        previewImage.style.display = 'block';
+      });
+
+      // Clear button
+      clearBtn.addEventListener('click', () => {
+        imageInput.value = '';
+        chooseLabel.textContent = 'Choose image';
+        previewImage.src = '';
+        previewImage.style.display = 'none';
+        predictionText.textContent = '—';
+        probText.textContent = '';
+      });
+
+      // AJAX predict: POST to main route and parse returned HTML to extract server-provided data
+      predictBtn.addEventListener('click', async () => {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file){
+          alert('Please choose an image first.');
+          return;
+        }
+
+        predictBtn.disabled = true;
+        predictBtn.textContent = 'Predicting...';
+
+        try {
+          const fd = new FormData();
+          fd.append('image', file);
+
+          const resp = await fetch('/', {
+            method:'POST',
+            body: fd
+          });
+
+          const text = await resp.text();
+          // Parse returned HTML and extract data from #server-pred
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(text, 'text/html');
+          const sp = doc.getElementById('server-pred');
+          if (sp){
+            const pred = sp.getAttribute('data-prediction') || '';
+            const prob = sp.getAttribute('data-prob') || '';
+            const imgpath = sp.getAttribute('data-image') || '';
+
+            // Update UI
+            if (imgpath){
+              // Ensure path is usable in browser - server sets `image` as "static/uploads/..."
+              previewImage.src = imgpath;
+              previewImage.style.display = 'block';
+              chooseLabel.textContent = imgpath.split('/').pop();
+            }
+            predictionText.textContent = pred || '—';
+            probText.textContent = fmtProb(prob);
+          } else {
+            console.warn('Server response did not contain server-pred element');
+            alert('Prediction returned but could not parse result. Try a normal form submit if problem persists.');
+          }
+        } catch (err){
+          console.error(err);
+          alert('Prediction failed: ' + (err.message || err));
+        } finally {
+          predictBtn.disabled = false;
+          predictBtn.textContent = 'Predict';
+        }
+      });
+
+      // CAMERA feed start/stop by toggling the MJPEG img src to the server stream.
+      const startCam = qs('startCam');
+      const stopCam = qs('stopCam');
+      const cameraFeed = qs('cameraFeed');
+      const cameraOverlay = qs('cameraOverlay');
+
+      let cameraRunning = false;
+
+      startCam.addEventListener('click', () => {
+        if (cameraRunning) return;
+        // Attach the server stream; add cache-busting query
+        cameraFeed.src = '/camera?_=' + Date.now();
+        cameraRunning = true;
+        cameraOverlay.textContent = 'Connecting...';
+      });
+
+      stopCam.addEventListener('click', () => {
+        if (!cameraRunning) return;
+        // Stop by clearing src
+        cameraFeed.src = '';
+        cameraRunning = false;
+        cameraOverlay.textContent = 'stable: neutral';
+      });
+
+      // When camera image updates, we display server overlay is already on the image.
+      // We can optionally show a small label when the server sends back new frames.
+      // We'll update the overlay text once the image receives new data (onload).
+      cameraFeed.addEventListener('load', () => {
+        // Since the server draws the label onto the frame, we cannot extract it easily client-side.
+        // We'll show a simple "Live" status briefly.
+        if (cameraRunning) {
+          cameraOverlay.textContent = 'Live';
+          setTimeout(()=> {
+            // keep it unobtrusive
+            cameraOverlay.style.opacity = '0.9';
+          }, 400);
+        }
+      });
+
+      // On initial page load, copy server-rendered values into UI
+      (function populateFromServer(){
+        const sp = qs('server-pred');
+        if (!sp) return;
+        const pred = sp.getAttribute('data-prediction') || '';
+        const prob = sp.getAttribute('data-prob') || '';
+        const imgpath = sp.getAttribute('data-image') || '';
+        if (imgpath){
+          previewImage.src = imgpath;
+          previewImage.style.display = 'block';
+          chooseLabel.textContent = imgpath.split('/').pop();
+        }
+        predictionText.textContent = pred || '—';
+        probText.textContent = fmtProb(prob);
+      })();
+
+    })();
+  </script>
+</body>
+</html>
