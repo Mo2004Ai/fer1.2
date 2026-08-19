@@ -115,21 +115,3 @@ Ahmed Khaled — Flask web application
 Muhammed Yehia — Model Preparation
 
 Muhammed Mansour — Data Preprocessing
-
- How to Run Everything
-
-Train the model:
-
-python train.py
-
-
-After training, make sure model_saved/Emotion_Model1.pt exists.
-
-Run the web app:
-
-python app.py
-
-
-Open browser at:
-
-"http://127.0.0.1:5000"
